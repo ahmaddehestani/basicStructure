@@ -2,12 +2,9 @@
 
 namespace App\Actions\{{model}};
 
-use Lorisleiva\Actions\Concerns\AsAction;
 
 class Data{{model}}Action
 {
-    use AsAction;
-
     public function handle(array $payload): array
     {
         return [];

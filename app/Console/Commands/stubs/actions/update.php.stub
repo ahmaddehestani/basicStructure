@@ -6,12 +6,9 @@ use App\Enums\PermissionEnum;
 use App\Models\{{model}};
 use App\Repositories\{{model}}\{{model}}RepositoryInterface;
 use Illuminate\Support\Facades\DB;
-use Lorisleiva\Actions\Concerns\AsAction;
 
 class Update{{model}}Action
 {
-    use AsAction;
-
     public function __construct(private readonly {{model}}RepositoryInterface $repository)
     {
     }

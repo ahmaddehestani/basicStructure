@@ -39,27 +39,27 @@ class {{model}}Controller extends ApiBaseController
     }
 
 
-    public function store(Store{{model}}Request $request): JsonResponse
+    public function store(Store{{model}}Request $request, Store{{model}}Action $action): JsonResponse
     {
-        $model = Store{{model}}Action::run($request->validated());
+        $model = $action->handle($request->validated());
         return $this->successResponse($model, trans('general.model_has_stored_successfully',['model'=>trans('{{cmodel}}.model')]));
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Update{{model}}Request $request, {{model}} ${{cmodel}}): JsonResponse
+    public function update(Update{{model}}Request $request, {{model}} ${{cmodel}}, Update{{model}}Action $action): JsonResponse
     {
-        $data = Update{{model}}Action::run(${{cmodel}}, $request->all());
+        $data = $action->handle(${{cmodel}}, $request->validated());
         return $this->successResponse({{model}}Resource::make($data),trans('general.model_has_updated_successfully',['model'=>trans('{{cmodel}}.model')]));
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy({{model}} ${{cmodel}}): JsonResponse
+    public function destroy({{model}} ${{cmodel}}, Delete{{model}}Action $action): JsonResponse
     {
-        Delete{{model}}Action::run(${{cmodel}});
+        $action->handle(${{cmodel}});
         return $this->successResponse('', trans('general.model_has_deleted_successfully',['model'=>trans('{{cmodel}}.model')]));
     }
 }

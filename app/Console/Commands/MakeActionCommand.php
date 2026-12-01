@@ -24,7 +24,7 @@ class MakeActionCommand extends Command
      *
      * @var string
      */
-    protected $description = 'Command description';
+    protected $description = 'Generate a plain Laravel action service class';
 
     /**
      * Execute the console command.
