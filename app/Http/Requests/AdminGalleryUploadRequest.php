@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\ValidMediaUpload;
+
 class AdminGalleryUploadRequest extends ApiFormRequest
 {
     public function authorize(): bool
@@ -11,12 +13,16 @@ class AdminGalleryUploadRequest extends ApiFormRequest
 
     public function rules(): array
     {
-        $extension = strtolower((string) $this->file('file')?->getClientOriginalExtension());
-        $maxSize = in_array($extension, ['mp4', 'webm', 'ogg'], true) ? 20480 : 4096;
-
         return [
             'gallery_category_id' => ['required', 'integer', 'exists:gallery_categories,id'],
-            'file' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,mp4,webm,ogg', 'max:'.$maxSize],
+            'file' => ['required', 'file', new ValidMediaUpload],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'file.valid_media_upload' => 'فایل باید رسانهٔ معتبر و مجاز با پسوند سازگار باشد و از سقف حجم همان نوع بیشتر نباشد.',
         ];
     }
 }

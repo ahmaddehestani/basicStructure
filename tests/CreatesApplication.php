@@ -15,6 +15,7 @@ trait CreatesApplication
         $app = require __DIR__.'/../bootstrap/app.php';
 
         $app->make(Kernel::class)->bootstrap();
+        $app['config']->set('app.key', 'base64:'.base64_encode(random_bytes(32)));
 
         return $app;
     }

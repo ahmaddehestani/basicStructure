@@ -21,9 +21,9 @@ class HotelPolicyRequest extends ApiFormRequest
     public function rules(): array
     {
         return [
-            'hotel_id' => [$this->requiredForCreate(), 'integer', 'exists:hotels,id'],
-            'title' => [$this->requiredForCreate(), 'string', 'max:180'],
-            'body' => [$this->requiredForCreate(), 'string', 'max:10000'],
+            'hotel_id' => [...$this->requiredForCreate(), 'integer', 'exists:hotels,id'],
+            'title' => [...$this->requiredForCreate(), 'string', 'max:180'],
+            'body' => [...$this->requiredForCreate(), 'string', 'max:10000'],
             'sort_order' => ['sometimes', 'integer', 'min:0', 'max:65535'],
         ];
     }

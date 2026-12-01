@@ -22,10 +22,10 @@ class RoomRequest extends ApiFormRequest
     public function rules(): array
     {
         return [
-            'hotel_id' => [$this->requiredForCreate(), 'integer', 'exists:hotels,id'],
-            'name' => [$this->requiredForCreate(), 'string', 'max:150'],
+            'hotel_id' => [...$this->requiredForCreate(), 'integer', 'exists:hotels,id'],
+            'name' => [...$this->requiredForCreate(), 'string', 'max:150'],
             'description' => ['sometimes', 'nullable', 'string', 'max:10000'],
-            'base_capacity' => [$this->requiredForCreate(), 'integer', 'min:1', 'max:65535'],
+            'base_capacity' => [...$this->requiredForCreate(), 'integer', 'min:1', 'max:65535'],
             'extra_capacity' => ['sometimes', 'integer', 'min:0', 'max:65535'],
             'amenity_ids' => ['sometimes', 'array'],
             'amenity_ids.*' => ['integer', 'distinct', 'exists:amenities,id'],

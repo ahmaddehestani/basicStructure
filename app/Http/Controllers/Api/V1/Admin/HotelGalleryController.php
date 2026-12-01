@@ -11,8 +11,10 @@ use App\Http\Resources\GalleryMediaResource;
 use App\Models\GalleryCategory;
 use App\Models\GalleryMedia;
 use App\Models\Hotel;
+use App\Rules\ValidMediaUpload;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class HotelGalleryController extends ApiBaseController
 {
@@ -55,9 +57,13 @@ class HotelGalleryController extends ApiBaseController
         $data = $request->validated();
         $category = GalleryCategory::query()->findOrFail($data['gallery_category_id']);
         $file = $request->file('file');
-        $extension = strtolower($file->getClientOriginalExtension());
-        $collection = in_array($extension, ['mp4', 'webm', 'ogg'], true) ? 'hotel-videos' : 'hotel-images';
-        $media = $hotel->addMediaFromRequest('file')->toMediaCollection($collection, 'public');
+        $mediaDetails = ValidMediaUpload::inspect($file);
+        abort_if($mediaDetails === null, 422, 'The uploaded media is invalid.');
+        $collection = $mediaDetails['type'] === 'video' ? 'hotel-videos' : 'hotel-images';
+        $safeFileName = Str::uuid()->toString().'.'.$mediaDetails['extension'];
+        $media = $hotel->addMediaFromRequest('file')
+            ->usingFileName($safeFileName)
+            ->toMediaCollection($collection, 'public');
         $media->forceFill(['gallery_category_id' => $category->getKey()])->save();
         return $this->successResponse(GalleryMediaResource::make($media->load('galleryCategory')), 'Hotel media uploaded successfully.', 201);
     }

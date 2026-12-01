@@ -7,9 +7,9 @@ use Illuminate\Foundation\Http\FormRequest;
 
 abstract class ApiFormRequest extends FormRequest
 {
-    protected function requiredForCreate(): string
+    protected function requiredForCreate(): array
     {
-        return $this->isMethod('POST') ? 'required' : 'sometimes|required';
+        return $this->isMethod('POST') ? ['required'] : ['sometimes', 'required'];
     }
 
     protected function routeValue(string $parameter, ?string $attribute = null): mixed

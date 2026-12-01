@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\V1\HotelReviewController;
 use App\Http\Controllers\Api\V1\Admin\AmenityCategoryController as AdminAmenityCategoryController;
 use App\Http\Controllers\Api\V1\Admin\AmenityController as AdminAmenityController;
 use App\Http\Controllers\Api\V1\Admin\AuthController as AdminAuthController;
+use App\Http\Controllers\Api\V1\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Api\V1\Admin\CityController as AdminCityController;
 use App\Http\Controllers\Api\V1\Admin\HotelController as AdminHotelController;
 use App\Http\Controllers\Api\V1\Admin\StreetController as AdminStreetController;
@@ -47,6 +48,14 @@ Route::prefix('admin')
     ->group(function () {
         Route::post('/auth/logout', [AdminAuthController::class, 'logout'])->name('auth.logout');
         Route::get('/auth/me', [AdminAuthController::class, 'me'])->name('auth.me');
+        Route::get('/auth/sessions', [AdminAuthController::class, 'sessions'])->name('auth.sessions.index');
+        Route::delete('/auth/sessions/{session}', [AdminAuthController::class, 'revokeSession'])->name('auth.sessions.destroy');
+        Route::post('/auth/logout-all', [AdminAuthController::class, 'logoutAll'])->name('auth.logout-all');
+
+        Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
+        Route::post('/users', [AdminUserController::class, 'store'])->name('users.store');
+        Route::get('/users/{user}', [AdminUserController::class, 'show'])->name('users.show');
+        Route::patch('/users/{user}', [AdminUserController::class, 'update'])->name('users.update');
 
         Route::apiResource('cities', AdminCityController::class);
         Route::apiResource('streets', AdminStreetController::class);
