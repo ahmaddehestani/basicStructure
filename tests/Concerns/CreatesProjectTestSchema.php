@@ -72,10 +72,35 @@ trait CreatesProjectTestSchema
             $table->primary(['permission_id', 'role_id']);
         });
 
-        Schema::create('cities', function (Blueprint $table): void {
+        Schema::create('provinces', function (Blueprint $table): void {
             $table->id();
             $table->string('name');
             $table->string('slug')->unique();
+            $table->text('description')->nullable();
+            $table->unsignedInteger('sort_order')->default(0);
+            $table->timestamps();
+        });
+
+        Schema::create('hotel_types', function (Blueprint $table): void {
+            $table->id();
+            $table->string('name');
+            $table->string('slug')->unique();
+            $table->boolean('is_active')->default(true);
+            $table->unsignedInteger('sort_order')->default(0);
+            $table->timestamps();
+        });
+
+        Schema::create('cities', function (Blueprint $table): void {
+            $table->id();
+            $table->foreignId('province_id')->nullable()->constrained()->restrictOnDelete();
+            $table->string('name');
+            $table->string('slug')->unique();
+            $table->text('description')->nullable();
+            $table->string('short_description', 500)->nullable();
+            $table->boolean('is_featured_homepage')->default(false);
+            $table->boolean('is_featured_blog')->default(false);
+            $table->unsignedInteger('homepage_sort_order')->default(0);
+            $table->unsignedInteger('blog_sort_order')->default(0);
             $table->timestamps();
         });
 
@@ -108,10 +133,22 @@ trait CreatesProjectTestSchema
         Schema::create('hotels', function (Blueprint $table): void {
             $table->id();
             $table->foreignId('city_id')->constrained()->restrictOnDelete();
+            $table->foreignId('hotel_type_id')->nullable()->constrained()->restrictOnDelete();
             $table->unsignedBigInteger('street_id')->nullable();
             $table->string('name');
             $table->string('slug')->unique();
             $table->mediumText('description')->nullable();
+            $table->string('full_name')->nullable();
+            $table->unsignedTinyInteger('star_rating')->nullable();
+            $table->text('address')->nullable();
+            $table->unsignedSmallInteger('year_built')->nullable();
+            $table->unsignedSmallInteger('year_renovated')->nullable();
+            $table->unsignedSmallInteger('floor_count')->nullable();
+            $table->unsignedInteger('total_rooms')->nullable();
+            $table->time('check_in_time')->nullable();
+            $table->time('check_out_time')->nullable();
+            $table->string('short_description', 500)->nullable();
+            $table->unsignedInteger('sort_order')->default(0);
             $table->boolean('is_hunt')->default(false);
             $table->boolean('is_active')->default(false);
             $table->boolean('is_published')->default(false);

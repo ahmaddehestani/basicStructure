@@ -1,20 +1,16 @@
-# api.v1.admin.cities.destroy
-**روش:** `DELETE`
-**URI:** `/api/v1/admin/cities/{city}`
-**نام route:** `api.v1.admin.cities.destroy`
-**احراز هویت:** Bearer Token معتبر Sanctum و نقش `admin`.
-## رفتار
-مدیریت یا فهرست عمومی شهرها.
+# حذف شهر
+
+- روش: DELETE
+- مسیر: /api/v1/admin/cities/{city}
+- دسترسی: Bearer Sanctum و نقش admin
+
 ## ورودی
-**پارامتر مسیر:** `city`؛ کنترلر scope منبع فرزند را بررسی می‌کند؛ دستهٔ گالری در schema سراسری است.
-Body ندارد؛ پارامترهای مسیر در URI مشخص‌اند.
-## پاسخ و خطا
-JSON موفق با `data` خالی و `message`؛ در عدم وجود/عدم مالکیت پاسخ 404 است. برای فیلدهای دقیق Resource و قواعد اعتبارسنجی، به `../API.md` و Form Request/Resource معرفی‌شده در سورس مراجعه کنید. Exceptionهای API همیشه JSON هستند؛ `422` دارای `message` و `errors` و سایر خطاها دارای `message` عمومی هستند. قالب، نمونه‌ها و statusها در [API-CONVENTIONS.md](../API-CONVENTIONS.md) آمده‌اند.
+پارامتر مسیر city.
 
-قالب مرکزی خطا: validation با status 422 و کلیدهای message و rrors؛ سایر Exceptionها با کلید message. خطاهای دسترسی 401/403، منبع/مسیر ناموجود 404، Method نامعتبر 405 و rate limit 429 status واقعی خود را حفظ می‌کنند. مثال‌های دقیق در [API-CONVENTIONS.md](../API-CONVENTIONS.md).
+## رفتار
+حذف شهر دارای خیابان یا هتل با 409 رد می‌شود.
 
-## پیاده‌سازی و آزمون
-**Handler:** `App\Http\Controllers\Api\V1\Admin\CityController@destroy`
-**فایل Controller/Route:** `app/Http/Controllers/Api/V1/Admin/CityController.php`
-**وضعیت آزمون:** اجرای Phase 03: GeographyApiTest: delete and in-use conflict. جزئیات suite در `../../PHASE-03-TESTING-ENVIRONMENT.md`.
-مستند مشترک API: [docs/API.md](../API.md).
+## پاسخ
+HTTP 200 با data خالی و message.
+
+قالب خطا مطابق قرارداد مرکزی API است؛ اعتبارسنجی با HTTP 422 و errors برمی‌گردد. نمونه‌های JSON و فهرست کامل فیلدها در docs/API.md و API-CONVENTIONS.md قرار دارند.

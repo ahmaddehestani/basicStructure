@@ -1,20 +1,16 @@
-# api.v1.cities.index
-**روش:** `GET / HEAD`
-**URI:** `/api/v1/cities`
-**نام route:** `api.v1.cities.index`
-**احراز هویت:** عمومی، بدون احراز هویت.
-## رفتار
-مدیریت یا فهرست عمومی شهرها.
+# فهرست شهرهای عمومی
+
+- روش: GET / HEAD
+- مسیر: /api/v1/cities
+- دسترسی: عمومی
+
 ## ورودی
-**پارامتر مسیر:** ندارد.
-Query: `q`, `page`, `per_page` (در صورت پشتیبانی منبع).
-## پاسخ و خطا
-JSON صفحه‌بندی‌شده با `data`, `links`, `meta`, `message`. برای فیلدهای دقیق Resource و قواعد اعتبارسنجی، به `../API.md` و Form Request/Resource معرفی‌شده در سورس مراجعه کنید. Exceptionهای API همیشه JSON هستند؛ `422` دارای `message` و `errors` و سایر خطاها دارای `message` عمومی هستند. قالب، نمونه‌ها و statusها در [API-CONVENTIONS.md](../API-CONVENTIONS.md) آمده‌اند.
+query: q در نام شهر، is_featured_homepage، is_featured_blog، page و per_page؛ اگر هر دو Featured فعال باشند، ترتیب صفحهٔ اصلی اولویت دارد.
 
-قالب مرکزی خطا: validation با status 422 و کلیدهای message و rrors؛ سایر Exceptionها با کلید message. خطاهای دسترسی 401/403، منبع/مسیر ناموجود 404، Method نامعتبر 405 و rate limit 429 status واقعی خود را حفظ می‌کنند. مثال‌های دقیق در [API-CONVENTIONS.md](../API-CONVENTIONS.md).
+## رفتار
+فقط فیلدهای عمومی CityResource، استان و تصویر شاخص بارگذاری‌شده. فیلترهای Featured ترتیب مستقل خود را دارند.
 
-## پیاده‌سازی و آزمون
-**Handler:** `App\Http\Controllers\Api\V1\CityController@index`
-**فایل Controller/Route:** `app/Http/Controllers/Api/V1/CityController.php`
-**وضعیت آزمون:** اجرای Phase 03: GeographyApiTest: search and pagination. جزئیات suite در `../../PHASE-03-TESTING-ENVIRONMENT.md`.
-مستند مشترک API: [docs/API.md](../API.md).
+## پاسخ
+صفحه‌بندی Resource Collection با data, links, meta و message.
+
+قالب خطا مطابق قرارداد مرکزی API است؛ اعتبارسنجی با HTTP 422 و errors برمی‌گردد. نمونه‌های JSON و فهرست کامل فیلدها در docs/API.md و API-CONVENTIONS.md قرار دارند.

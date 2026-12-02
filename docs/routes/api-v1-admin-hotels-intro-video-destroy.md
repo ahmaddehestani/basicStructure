@@ -1,0 +1,9 @@
+# ویدیوی معرفی هتل
+
+- روش و مسیر: `DELETE /api/v1/admin/hotels/{hotel}/intro-video`
+- احراز هویت: Bearer Token با Sanctum و نقش `admin`.
+- Media Library: مجموعهٔ `intro_video`، تک‌فایلی و جدا از گالری دسته‌بندی‌شده.
+- ورودی ندارد؛ مجموعهٔ مشخص‌شده حذف می‌شود.
+- پاسخ موفق: HTTP 200 با data خالی و پیام حذف.
+- خطاها: HTTP 401، 403، 404 یا 422. فایل ردشده در Storage ثبت نمی‌شود.
+- handler: PresentationMediaController؛ اعتبارسنجی مشترک ValidMediaUpload.

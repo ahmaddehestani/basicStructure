@@ -6,6 +6,8 @@ use App\Models\Amenity;
 use App\Models\AmenityCategory;
 use App\Models\City;
 use App\Models\Hotel;
+use App\Models\HotelType;
+use App\Models\Province;
 use App\Models\HotelPolicy;
 use App\Models\HotelReview;
 use App\Models\Room;
@@ -52,7 +54,10 @@ abstract class DomainApiTestCase extends TestCase
         static $sequence = 0;
         $sequence++;
 
+        $province = Province::query()->firstOrCreate(['slug' => 'test-province'], ['name' => 'Test Province']);
+
         return City::query()->create(array_merge([
+            'province_id' => $province->getKey(),
             'name' => 'Test City '.$sequence,
             'slug' => 'test-city-'.$sequence,
         ], $attributes));
@@ -71,8 +76,11 @@ abstract class DomainApiTestCase extends TestCase
         static $sequence = 0;
         $sequence++;
 
+        $type = HotelType::query()->firstOrCreate(['slug' => 'test-hotel-type'], ['name' => 'Test Hotel Type']);
+
         return Hotel::query()->create(array_merge([
             'city_id' => $city->getKey(),
+            'hotel_type_id' => $type->getKey(),
             'name' => 'Test Hotel '.$sequence,
             'slug' => 'test-hotel-'.$sequence,
             'description' => 'Test hotel description',

@@ -1,5 +1,7 @@
 # قرارداد مشترک API
 
+راهنمای Swagger UI و OpenAPI 3.1 در [`SWAGGER.md`](SWAGGER.md) است. متادیتای ریشه در `app/OpenApi/ApiDefinition.php` و عملیات Attribute در `app/OpenApi/ApiDocumentation.php` نگهداری می‌شوند؛ schemaهای Form Request، Laravel API Resource، envelope پاسخ و pagination در کلاس‌های schema زیر `app/OpenApi/` تعریف شده‌اند. هر عملیات باید با Route و صفحهٔ مستقل همان route منطبق باشد.
+
 این سند قرارداد فعلی را از روی routeها، `ApiBaseController` و Laravel API Resourceهای موجود ثبت می‌کند. مستند مستقل هر endpoint در [`routes/README.md`](routes/README.md) باقی می‌ماند. نمونه‌های این فایل از کلیدهای Resource واقعی پیروی می‌کنند؛ فیلدهای رابطه تنها وقتی در Resource آمده‌اند که relation بارگذاری شده باشد.
 
 ## نشانی و نسخه
@@ -72,13 +74,21 @@
 
 | Resource | فیلدهای خروجی |
 |---|---|
-| `CityResource` | `id`, `name`, `slug` |
+| `ProvinceResource` | `id`, `name`, `slug`, `featured_image` (در صورت بارگذاری) |
+| `AdminProvinceResource` | `id`, `name`, `slug`, `description`, `sort_order`, `featured_image`, timestamps |
+| `CityResource` | `id`, `name`, `slug`, `short_description`, `province`, `featured_image` (روابط در صورت بارگذاری) |
+| `CityDetailResource` | `CityResource` به‌علاوهٔ `description` کامل |
+| `AdminCityResource` | `id`, `province_id`, `name`, `slug`, توضیح کوتاه/کامل، پرچم‌ها و ترتیب‌های Featured، `province`, `featured_image` |
+| `HotelTypeResource` | `id`, `name`, `slug` (فقط نوع فعال در عمومی) |
+| `AdminHotelTypeResource` | `id`, `name`, `slug`, `is_active`, `sort_order`, timestamps |
 | `StreetResource` | `id`, `name` |
 | `AdminStreetResource` | `id`, `name`, `city` (`CityResource` در صورت بارگذاری) |
 | `AmenityCategoryResource` | `id`, `name`, `slug`, `sort_order` |
 | `AmenityResource` | `id`, `name`, `slug`, `category` (`AmenityCategoryResource` در صورت بارگذاری) |
-| `HotelResource` عمومی | `id`, `name`, `slug`, `description`, `average_rating`, روابط بارگذاری‌شدهٔ `city`, `street`, `amenities`, `rooms`, `gallery`, `policies`؛ فیلدهای وضعیت مدیریتی برگردانده نمی‌شوند |
-| `AdminHotelResource` | `id`, `name`, `slug`, `description`, `is_hunt`, `is_active`, `is_published`, `average_rating`, `city`, `street` (روابط فقط در صورت بارگذاری) |
+| `HotelListResource` عمومی | کارت فهرست: `id`, `name`, `slug`, `city`, `province`, `hotel_type`, `star_rating`, `address`, `short_description`, `featured_image`, `is_hunt`, `average_rating`, `reviews_count`; description کامل و وضعیت مدیریتی ندارد |
+| `HotelResource` عمومی | `id`, `name`, `full_name`, `slug`, `description`, `short_description`, `star_rating`, `address`, ساختمان/ظرفیت کل، `check_in_time`, `check_out_time`, `is_hunt`, `average_rating`, `city`, `province`, `hotel_type`, mediaهای شاخص/ویدیو و روابط بارگذاری‌شدهٔ `street`, `amenities`, `rooms`, `gallery`, `policies`; وضعیت‌های مدیریتی برگردانده نمی‌شوند |
+| `AdminHotelResource` | Resource مدیریتی هتل شامل فیلدهای هویت، نوع، نشانی، ساختمان، زمان، sort_order، `is_hunt`, `is_active`, `is_published`, میانگین امتیاز، روابط شهر/استان/نوع/خیابان و mediaهای شاخص |
+| `MediaResource` | `id`, `name`, `mime_type`, `size`, `url`; مسیر ذخیره‌سازی داخلی برگردانده نمی‌شود |
 | `RoomResource` | `id`, `name`, `description`, `base_capacity`, `extra_capacity`, `amenities`, `meal_plans` (در صورت بارگذاری) |
 | `RoomMealPlanResource` عمومی | `name`, `description` |
 | `AdminRoomMealPlanResource` | `id`, `name`, `description` |
@@ -164,6 +174,10 @@
 - تاریخ تقویمی قیمت/رزرو هنوز در API پیاده‌سازی نشده است.
 
 ## نمونهٔ درخواست و پاسخ معتبر
+
+در OpenAPI، required بودن ورودی‌های ایجاد از قواعد `requiredForCreate()` گرفته می‌شود؛ schemaهای ویرایش فقط فیلدهای قابل‌ارسال را تعریف می‌کنند و آن‌ها را required نمی‌کنند. nullable با نوع `null` نمایش داده می‌شود. در Resourceها، فیلدهای scalar که همیشه برگردانده می‌شوند required هستند؛ روابطی که با `whenLoaded` شرطی‌اند اختیاری‌اند و در صورت مقدار تهی بودن فیلدهای واقعاً nullable به شکل `null` می‌آیند. شناسه‌هایی که Form Request از پارامتر route تزریق می‌کند بخشی از JSON body نیستند.
+
+نمونه‌های endpoint در `docs/routes/*.md` نگهداری می‌شوند و باید از خروجی واقعی همان Resource استخراج شوند. Feature Test Swagger هم Route Collection را با method/pathهای OpenAPI در هر دو جهت مقایسه می‌کند و schema ارجاع‌شده را کنترل می‌کند. تا اجرای تست در محیط PHP پروژه، نتیجهٔ runtime قطعی نیست.
 
 ```http
 GET /api/v1/cities?page=1&per_page=20

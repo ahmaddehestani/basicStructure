@@ -1,27 +1,16 @@
-# api.v1.admin.hotels.store
-**روش:** `POST`
-**URI:** `/api/v1/admin/hotels`
-**نام route:** `api.v1.admin.hotels.store`
-**احراز هویت:** Bearer Token معتبر Sanctum و نقش `admin`.
-## رفتار
-مدیریت اطلاعات هتل؛ routeهای مدیریت انتشار/ویژگی‌ها را تغییر می‌دهند.
+# ایجاد هتل
+
+- روش: POST
+- مسیر: /api/v1/admin/hotels
+- دسترسی: Bearer Sanctum و نقش admin
+
 ## ورودی
-**پارامتر مسیر:** ندارد.
-JSON body: `city_id`, `street_id`, `name`, `slug`, `description`, `is_hunt`, `is_active`, `is_published`, `amenity_ids` (مطابق Form Request).
-### قواعد Phase 04-A — ایجاد
-POST ایجاد، `city_id`، `name` و `slug` را الزامی می‌داند. شهر باید موجود و slug یکتا باشد. `street_id` اختیاری و nullable است و باید متعلق به همان شهر باشد؛ `description` اختیاری و nullable است. `is_hunt`، `is_active` و `is_published` اختیاری و boolean هستند.
-نمونه:
-```json
-{"city_id":1,"name":"Example Hotel","slug":"example-hotel","street_id":null,"description":null,"is_hunt":false,"is_active":true,"is_published":true}
-```
+JSON: city_id، name و slug اجباری؛ hotel_type_id در صورت ارسال باید فعال باشد؛ اختیاری street_id، full_name، description، short_description، star_rating، address، year_built، year_renovated، floor_count، total_rooms، check_in_time، check_out_time، sort_order، is_hunt/is_active/is_published، amenity_ids.
 
-## پاسخ و خطا
-JSON موفق با `data`, `message` و معمولاً HTTP 201 برای ایجاد. برای فیلدهای دقیق Resource و قواعد اعتبارسنجی، به `../API.md` و Form Request/Resource معرفی‌شده در سورس مراجعه کنید. Exceptionهای API همیشه JSON هستند؛ `422` دارای `message` و `errors` و سایر خطاها دارای `message` عمومی هستند. قالب، نمونه‌ها و statusها در [API-CONVENTIONS.md](../API-CONVENTIONS.md) آمده‌اند.
+## رفتار
+سال‌ها شمسی و حداکثر سال جاری؛ renovation کمتر از built نامعتبر؛ ستاره ۱..۵؛ طبقات/کل اتاق در صورت ارسال مثبت؛ ساعت HH:mm. خیابان باید در همان شهر باشد.
 
-قالب مرکزی خطا: validation با status 422 و کلیدهای message و rrors؛ سایر Exceptionها با کلید message. خطاهای دسترسی 401/403، منبع/مسیر ناموجود 404، Method نامعتبر 405 و rate limit 429 status واقعی خود را حفظ می‌کنند. مثال‌های دقیق در [API-CONVENTIONS.md](../API-CONVENTIONS.md).
+## پاسخ
+HTTP 201 با AdminHotelResource.
 
-## پیاده‌سازی و آزمون
-**Handler:** `App\Http\Controllers\Api\V1\Admin\HotelController@store`
-**فایل Controller/Route:** `app/Http/Controllers/Api/V1/Admin/HotelController.php`
-**وضعیت آزمون:** Phase 04-A: PASS؛ city_id، name و slug در ایجاد الزامی‌اند. جزئیات کامل در `../../PHASE-04A-VALIDATION-FIX.md`.
-مستند مشترک API: [docs/API.md](../API.md).
+قالب خطا مطابق قرارداد مرکزی API است؛ اعتبارسنجی با HTTP 422 و errors برمی‌گردد. نمونه‌های JSON و فهرست کامل فیلدها در docs/API.md و API-CONVENTIONS.md قرار دارند.

@@ -25,9 +25,15 @@ class ValidMediaUpload implements ValidationRule
         'audio/ogg' => ['type' => 'video', 'mime' => 'video/ogg', 'extensions' => ['ogg']],
     ];
 
+    public function __construct(private readonly ?string $expectedType = null)
+    {
+    }
+
     public function validate(string $attribute, mixed $value, \Closure $fail): void
     {
-        if (! $value instanceof UploadedFile || ! $value->isValid() || self::inspect($value) === null) {
+        $details = $value instanceof UploadedFile && $value->isValid() ? self::inspect($value) : null;
+
+        if ($details === null || ($this->expectedType !== null && $details['type'] !== $this->expectedType)) {
             $fail('فایل باید رسانهٔ معتبر و مجاز با پسوند سازگار باشد و از سقف حجم همان نوع بیشتر نباشد.');
         }
     }

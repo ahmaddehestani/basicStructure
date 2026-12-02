@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 
@@ -17,10 +18,22 @@ class Hotel extends Model implements HasMedia
 
     protected $fillable = [
         'city_id',
+        'hotel_type_id',
         'street_id',
         'name',
+        'full_name',
         'slug',
         'description',
+        'short_description',
+        'star_rating',
+        'address',
+        'year_built',
+        'year_renovated',
+        'floor_count',
+        'total_rooms',
+        'check_in_time',
+        'check_out_time',
+        'sort_order',
         'is_hunt',
         'is_active',
         'is_published',
@@ -30,11 +43,22 @@ class Hotel extends Model implements HasMedia
         'is_hunt' => 'boolean',
         'is_active' => 'boolean',
         'is_published' => 'boolean',
+        'star_rating' => 'integer',
+        'year_built' => 'integer',
+        'year_renovated' => 'integer',
+        'floor_count' => 'integer',
+        'total_rooms' => 'integer',
+        'sort_order' => 'integer',
     ];
 
     public function city(): BelongsTo
     {
         return $this->belongsTo(City::class);
+    }
+
+    public function hotelType(): BelongsTo
+    {
+        return $this->belongsTo(HotelType::class);
     }
 
     public function street(): BelongsTo
@@ -54,7 +78,23 @@ class Hotel extends Model implements HasMedia
 
     public function galleryMedia(): MorphMany
     {
-        return $this->morphMany(GalleryMedia::class, 'model');
+        return $this->morphMany(GalleryMedia::class, 'model')->whereIn('collection_name', ['hotel-images', 'hotel-videos']);
+    }
+
+    public function featuredImageMedia(): MorphOne
+    {
+        return $this->media()->one()->where('collection_name', 'featured_image');
+    }
+
+    public function introVideoMedia(): MorphOne
+    {
+        return $this->media()->one()->where('collection_name', 'intro_video');
+    }
+
+    public function registerMediaCollections(): void
+    {
+        $this->addMediaCollection('featured_image')->singleFile();
+        $this->addMediaCollection('intro_video')->singleFile();
     }
 
     public function policies(): HasMany

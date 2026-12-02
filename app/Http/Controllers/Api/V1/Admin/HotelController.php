@@ -14,7 +14,7 @@ class HotelController extends ApiBaseController
     public function index(AdminHotelIndexRequest $request): JsonResponse
     {
         $filters = $request->validated();
-        $query = Hotel::query()->with('city')->withAvg('approvedReviews', 'rating')->orderBy('name');
+        $query = Hotel::query()->with(['city.featuredImageMedia', 'city.province.featuredImageMedia', 'hotelType', 'featuredImageMedia', 'introVideoMedia'])->withAvg('approvedReviews', 'rating')->orderBy('name');
 
         if (isset($filters['q'])) {
             $query->where(function ($query) use ($filters) {
@@ -46,14 +46,14 @@ class HotelController extends ApiBaseController
             $hotel->amenities()->sync($amenityIds);
         }
 
-        $hotel->load(['city', 'street'])->loadAvg('approvedReviews', 'rating');
+        $hotel->load(['city.featuredImageMedia', 'city.province.featuredImageMedia', 'hotelType', 'street', 'featuredImageMedia', 'introVideoMedia'])->loadAvg('approvedReviews', 'rating');
 
         return $this->successResponse(AdminHotelResource::make($hotel), 'Hotel created successfully.', 201);
     }
 
     public function show(Hotel $hotel): JsonResponse
     {
-        $hotel->load(['city', 'street'])->loadAvg('approvedReviews', 'rating');
+        $hotel->load(['city.featuredImageMedia', 'city.province.featuredImageMedia', 'hotelType', 'street', 'featuredImageMedia', 'introVideoMedia'])->loadAvg('approvedReviews', 'rating');
 
         return $this->successResponse(AdminHotelResource::make($hotel), 'Hotel retrieved successfully.');
     }
@@ -70,7 +70,7 @@ class HotelController extends ApiBaseController
             $hotel->amenities()->sync($amenityIds);
         }
 
-        $hotel->refresh()->load(['city', 'street'])->loadAvg('approvedReviews', 'rating');
+        $hotel->refresh()->load(['city.featuredImageMedia', 'city.province.featuredImageMedia', 'hotelType', 'street', 'featuredImageMedia', 'introVideoMedia'])->loadAvg('approvedReviews', 'rating');
 
         return $this->successResponse(AdminHotelResource::make($hotel), 'Hotel updated successfully.');
     }

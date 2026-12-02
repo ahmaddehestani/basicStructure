@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use Tests\Support\DomainApiTestCase;
+use App\Models\Province;
 
 class GeographyApiTest extends DomainApiTestCase
 {
@@ -31,6 +32,7 @@ class GeographyApiTest extends DomainApiTestCase
         $this->signInAsAdmin();
 
         $created = $this->postJson('/api/v1/admin/cities', [
+            'province_id' => Province::query()->firstOrCreate(['slug' => 'province-r'], ['name' => 'Province R'])->getKey(),
             'name' => 'Rasht',
             'slug' => 'rasht',
         ])->assertCreated()->assertJsonPath('data.slug', 'rasht');

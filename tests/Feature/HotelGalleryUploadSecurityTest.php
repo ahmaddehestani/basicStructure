@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\City;
+use App\Models\Province;
+use App\Models\HotelType;
 use App\Models\GalleryCategory;
 use App\Models\GalleryMedia;
 use App\Models\Hotel;
@@ -19,9 +21,11 @@ use Illuminate\Support\Facades\Validator;
 use Spatie\Permission\Models\Role;
 use Symfony\Component\Process\Process;
 use Tests\TestCase;
+use Tests\Concerns\CreatesProjectTestSchema;
 
 class HotelGalleryUploadSecurityTest extends TestCase
 {
+    use CreatesProjectTestSchema;
     /** @var array<int, string> */
     private array $temporaryFiles = [];
 
@@ -38,7 +42,7 @@ class HotelGalleryUploadSecurityTest extends TestCase
 
         DB::purge('sqlite');
         DB::setDefaultConnection('sqlite');
-        $this->createTestSchema();
+        $this->createProjectTestSchema();
 
         $this->storageRoot = sys_get_temp_dir().DIRECTORY_SEPARATOR.'hotel-media-test-'.Str::uuid();
         File::ensureDirectoryExists($this->storageRoot);
@@ -286,9 +290,12 @@ class HotelGalleryUploadSecurityTest extends TestCase
             return $this->testHotel;
         }
 
-        $city = City::query()->create(['name' => 'Test City', 'slug' => 'test-city']);
+        $province = Province::query()->create(['name' => 'Test Province', 'slug' => 'test-province']);
+        $type = HotelType::query()->create(['name' => 'Test Hotel Type', 'slug' => 'test-hotel-type']);
+        $city = City::query()->create(['province_id' => $province->getKey(), 'name' => 'Test City', 'slug' => 'test-city']);
         $this->testHotel = Hotel::query()->create([
             'city_id' => $city->getKey(),
+            'hotel_type_id' => $type->getKey(),
             'name' => 'Test Hotel',
             'slug' => 'test-hotel',
             'is_active' => true,
@@ -423,79 +430,4 @@ class HotelGalleryUploadSecurityTest extends TestCase
         return $path;
     }
 
-    private function createTestSchema(): void
-    {
-        Schema::create('users', function (Blueprint $table): void {
-            $table->id();
-            $table->string('name');
-            $table->string('email')->unique();
-            $table->timestamp('email_verified_at')->nullable();
-            $table->string('password');
-            $table->rememberToken();
-            $table->timestamps();
-        });
-
-        Schema::create('cities', function (Blueprint $table): void {
-            $table->id();
-            $table->string('name');
-            $table->string('slug')->unique();
-            $table->timestamps();
-        });
-
-        Schema::create('hotels', function (Blueprint $table): void {
-            $table->id();
-            $table->unsignedBigInteger('city_id');
-            $table->string('name');
-            $table->string('slug')->unique();
-            $table->mediumText('description')->nullable();
-            $table->boolean('is_hunt')->default(false);
-            $table->boolean('is_active')->default(true);
-            $table->boolean('is_published')->default(true);
-            $table->timestamps();
-        });
-
-        Schema::create('gallery_categories', function (Blueprint $table): void {
-            $table->id();
-            $table->string('name');
-            $table->string('slug')->unique();
-            $table->unsignedSmallInteger('sort_order')->default(0);
-            $table->timestamps();
-        });
-
-        Schema::create('media', function (Blueprint $table): void {
-            $table->id();
-            $table->unsignedBigInteger('gallery_category_id')->nullable();
-            $table->string('model_type');
-            $table->unsignedBigInteger('model_id');
-            $table->uuid('uuid')->nullable()->unique();
-            $table->string('collection_name');
-            $table->string('name');
-            $table->string('file_name');
-            $table->string('mime_type')->nullable();
-            $table->string('disk');
-            $table->string('conversions_disk')->nullable();
-            $table->unsignedBigInteger('size');
-            $table->json('manipulations');
-            $table->json('custom_properties');
-            $table->json('generated_conversions');
-            $table->json('responsive_images');
-            $table->unsignedInteger('order_column')->nullable();
-            $table->nullableTimestamps();
-        });
-
-        Schema::create('roles', function (Blueprint $table): void {
-            $table->id();
-            $table->string('name');
-            $table->string('guard_name');
-            $table->timestamps();
-            $table->unique(['name', 'guard_name']);
-        });
-
-        Schema::create('model_has_roles', function (Blueprint $table): void {
-            $table->unsignedBigInteger('role_id');
-            $table->string('model_type');
-            $table->unsignedBigInteger('model_id');
-            $table->primary(['role_id', 'model_id', 'model_type']);
-        });
-    }
 }

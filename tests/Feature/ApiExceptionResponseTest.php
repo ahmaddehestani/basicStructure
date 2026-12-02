@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Models\Province;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Route;
@@ -27,6 +28,7 @@ class ApiExceptionResponseTest extends DomainApiTestCase
 
         $this->signInAsAdmin();
         $created = $this->postJson('/api/v1/admin/cities', [
+            'province_id' => Province::query()->firstOrCreate(['slug' => 'api-province'], ['name' => 'API Province'])->getKey(),
             'name' => 'Rasht',
             'slug' => 'rasht',
         ])->assertCreated()

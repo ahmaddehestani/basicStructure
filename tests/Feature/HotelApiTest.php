@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use Tests\Support\DomainApiTestCase;
+use App\Models\HotelType;
 
 class HotelApiTest extends DomainApiTestCase
 {
@@ -22,6 +23,7 @@ class HotelApiTest extends DomainApiTestCase
 
         $created = $this->postJson('/api/v1/admin/hotels', [
             'city_id' => $city->getKey(),
+            'hotel_type_id' => HotelType::query()->firstOrCreate(['slug' => 'hotel-type-test'], ['name' => 'Hotel Type Test'])->getKey(),
             'name' => 'Isfahan Hotel',
             'slug' => 'isfahan-hotel',
             'description' => 'A public description',
@@ -76,12 +78,13 @@ class HotelApiTest extends DomainApiTestCase
 
         $page->assertOk()
             ->assertJsonCount(1, 'data')
-            ->assertJsonPath('data.0.id', $firstHotel->getKey())
+            ->assertJsonPath('data.0.id', $huntHotel->getKey())
             ->assertJsonPath('meta.total', 2)
             ->assertJsonPath('meta.per_page', 1)
             ->assertJsonMissingPath('data.0.is_active')
             ->assertJsonMissingPath('data.0.is_published')
-            ->assertJsonMissingPath('data.0.is_hunt');
+            ->assertJsonPath('data.0.is_hunt', true)
+            ->assertJsonMissingPath('data.0.description');
 
         $huntFilter = $this->getJson('/api/v1/hotels?q=Alpine&city_id='.$city->getKey().'&is_hunt=1');
         $huntFilter->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $huntHotel->getKey());

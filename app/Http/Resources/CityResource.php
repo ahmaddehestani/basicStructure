@@ -13,6 +13,9 @@ class CityResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'slug' => $this->slug,
+            'short_description' => $this->short_description,
+            'province' => ProvinceResource::make($this->whenLoaded('province')),
+            'featured_image' => MediaResource::make($this->whenLoaded('featuredImageMedia')),
         ];
     }
 }

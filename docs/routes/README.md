@@ -1,8 +1,10 @@
 # فهرست مستند مستقل Routeهای API
 
+برای مرور تعاملی از Swagger UI در `/api/documentation` یا OpenAPI JSON در `/docs` استفاده کنید؛ جزئیات هر endpoint همچنان در Markdown مستقل همین فهرست مرجع است. OpenAPI فعلی از ۹۸ نام route این کاتالوگ به ۱۴۵ عملیات HTTP گسترش می‌یابد (شامل `HEAD` و `PATCH`هایی که با `GET` و `PUT` هم‌نشین‌اند). پوشش نهایی Route Collection باید با `SwaggerDocumentationTest` تأیید شود.
+
 هر route ثبت‌شده یک صفحهٔ Markdown مستقل دارد. مسیرها از `php artisan route:list --path=api` استخراج شده‌اند. صفحهٔ هر endpoint روش، URI، احراز هویت، ورودی، handler و قالب خروجی را ثبت می‌کند. شرح envelope مشترک و نمونهٔ دقیق Resourceها در [`../API-CONVENTIONS.md`](../API-CONVENTIONS.md) است؛ فهرست کلی نیز در `../API.md` آمده است.
 
-در بازبینی Phase 03، ۶۹ route API مستند بودند. Phase 05 هفت route مدیریت کاربران/نشست‌های Sanctum را اضافه کرده و برای routeهای جدید صفحهٔ مستقل Markdown ساخته است؛ اکنون ۷۶ route `/api/v1` در فهرست مستند می‌شوند. قرارداد خطا در Phase 04-B برای همهٔ `/api/*` JSON است. نتیجهٔ مرحله در `../../PHASE-05-USERS-AUTH-SESSIONS.md` ثبت شده است. Routeهای Laravel، Sanctum، Ignition و scaffold که جزو قرارداد `/api/v1` نیستند در این فهرست/API contract منظور نشده‌اند.
+در بازبینی Phase 03، ۶۹ route API مستند بودند. با احتساب endpointهای مدیریت کاربر، بخش‌های وابسته به هتل و Phase 06 اکنون ۹۸ route `/api/v1` در فهرست هستند. ۲۲ صفحهٔ مستقل تازه برای Phase 06 اضافه شده؛ routeهای شهر و هتل که قراردادشان گسترش یافته در صفحه‌های موجود اصلاح شده‌اند. قرارداد خطا برای `/api/*` JSON است. Routeهای داخلی Laravel، Sanctum، Ignition و scaffold که جزو قرارداد `/api/v1` نیستند در این فهرست منظور نشده‌اند. Migrationهای Phase 06 هنوز اجرا نشده‌اند.
 
 | Route name | روش | URI | مستند مستقل |
 |---|---|---|---|
@@ -82,3 +84,25 @@
 | `api.v1.hotels.index` | `GET / HEAD` | `/api/v1/hotels` | [api-v1-hotels-index.md](api-v1-hotels-index.md) |
 | `api.v1.hotels.show` | `GET / HEAD` | `/api/v1/hotels/{hotel:slug}` | [api-v1-hotels-show.md](api-v1-hotels-show.md) |
 | `api.v1.hotels.reviews.index` | `GET / HEAD` | `/api/v1/hotels/{hotel:slug}/reviews` | [api-v1-hotels-reviews-index.md](api-v1-hotels-reviews-index.md) |
+| `api.v1.cities.show` | `GET / HEAD` | `/api/v1/cities/{city:slug}` | [api-v1-cities-show.md](api-v1-cities-show.md) |
+| `api.v1.provinces.index` | `GET / HEAD` | `/api/v1/provinces` | [api-v1-provinces-index.md](api-v1-provinces-index.md) |
+| `api.v1.provinces.cities.index` | `GET / HEAD` | `/api/v1/provinces/{province:slug}/cities` | [api-v1-provinces-cities-index.md](api-v1-provinces-cities-index.md) |
+| `api.v1.hotel-types.index` | `GET / HEAD` | `/api/v1/hotel-types` | [api-v1-hotel-types-index.md](api-v1-hotel-types-index.md) |
+| `api.v1.admin.provinces.index` | `GET / HEAD` | `/api/v1/admin/provinces` | [api-v1-admin-provinces-index.md](api-v1-admin-provinces-index.md) |
+| `api.v1.admin.provinces.store` | `POST` | `/api/v1/admin/provinces` | [api-v1-admin-provinces-store.md](api-v1-admin-provinces-store.md) |
+| `api.v1.admin.provinces.show` | `GET / HEAD` | `/api/v1/admin/provinces/{province}` | [api-v1-admin-provinces-show.md](api-v1-admin-provinces-show.md) |
+| `api.v1.admin.provinces.update` | `PUT / PATCH` | `/api/v1/admin/provinces/{province}` | [api-v1-admin-provinces-update.md](api-v1-admin-provinces-update.md) |
+| `api.v1.admin.provinces.destroy` | `DELETE` | `/api/v1/admin/provinces/{province}` | [api-v1-admin-provinces-destroy.md](api-v1-admin-provinces-destroy.md) |
+| `api.v1.admin.hotel-types.index` | `GET / HEAD` | `/api/v1/admin/hotel-types` | [api-v1-admin-hotel-types-index.md](api-v1-admin-hotel-types-index.md) |
+| `api.v1.admin.hotel-types.store` | `POST` | `/api/v1/admin/hotel-types` | [api-v1-admin-hotel-types-store.md](api-v1-admin-hotel-types-store.md) |
+| `api.v1.admin.hotel-types.show` | `GET / HEAD` | `/api/v1/admin/hotel-types/{hotel_type}` | [api-v1-admin-hotel-types-show.md](api-v1-admin-hotel-types-show.md) |
+| `api.v1.admin.hotel-types.update` | `PUT / PATCH` | `/api/v1/admin/hotel-types/{hotel_type}` | [api-v1-admin-hotel-types-update.md](api-v1-admin-hotel-types-update.md) |
+| `api.v1.admin.hotel-types.destroy` | `DELETE` | `/api/v1/admin/hotel-types/{hotel_type}` | [api-v1-admin-hotel-types-destroy.md](api-v1-admin-hotel-types-destroy.md) |
+| `api.v1.admin.provinces.featured-image.store` | `POST` | `/api/v1/admin/provinces/{province}/featured-image` | [api-v1-admin-provinces-featured-image-store.md](api-v1-admin-provinces-featured-image-store.md) |
+| `api.v1.admin.provinces.featured-image.destroy` | `DELETE` | `/api/v1/admin/provinces/{province}/featured-image` | [api-v1-admin-provinces-featured-image-destroy.md](api-v1-admin-provinces-featured-image-destroy.md) |
+| `api.v1.admin.cities.featured-image.store` | `POST` | `/api/v1/admin/cities/{city}/featured-image` | [api-v1-admin-cities-featured-image-store.md](api-v1-admin-cities-featured-image-store.md) |
+| `api.v1.admin.cities.featured-image.destroy` | `DELETE` | `/api/v1/admin/cities/{city}/featured-image` | [api-v1-admin-cities-featured-image-destroy.md](api-v1-admin-cities-featured-image-destroy.md) |
+| `api.v1.admin.hotels.featured-image.store` | `POST` | `/api/v1/admin/hotels/{hotel}/featured-image` | [api-v1-admin-hotels-featured-image-store.md](api-v1-admin-hotels-featured-image-store.md) |
+| `api.v1.admin.hotels.featured-image.destroy` | `DELETE` | `/api/v1/admin/hotels/{hotel}/featured-image` | [api-v1-admin-hotels-featured-image-destroy.md](api-v1-admin-hotels-featured-image-destroy.md) |
+| `api.v1.admin.hotels.intro-video.store` | `POST` | `/api/v1/admin/hotels/{hotel}/intro-video` | [api-v1-admin-hotels-intro-video-store.md](api-v1-admin-hotels-intro-video-store.md) |
+| `api.v1.admin.hotels.intro-video.destroy` | `DELETE` | `/api/v1/admin/hotels/{hotel}/intro-video` | [api-v1-admin-hotels-intro-video-destroy.md](api-v1-admin-hotels-intro-video-destroy.md) |

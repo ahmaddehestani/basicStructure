@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Requests\PublicHotelIndexRequest;
+use App\Http\Resources\HotelListResource;
 use App\Http\Resources\HotelResource;
 use App\Models\Hotel;
 use Illuminate\Http\JsonResponse;
@@ -16,19 +17,26 @@ class HotelController extends ApiBaseController
         $query = Hotel::query()
             ->where('is_active', true)
             ->where('is_published', true)
-            ->with('city')
+            ->with(['city.featuredImageMedia', 'city.province.featuredImageMedia', 'hotelType' => fn ($query) => $query->where('is_active', true), 'featuredImageMedia'])
             ->withAvg('approvedReviews', 'rating')
-            ->orderBy('name');
+            ->withCount('approvedReviews')
+            ->orderByDesc('is_hunt')->orderBy('sort_order')->orderBy('name');
 
         if (isset($filters['q'])) {
             $query->where(function ($query) use ($filters) {
                 $query->where('name', 'like', '%'.$filters['q'].'%')
-                    ->orWhere('description', 'like', '%'.$filters['q'].'%');
+                    ->orWhere('full_name', 'like', '%'.$filters['q'].'%')
+                    ->orWhere('description', 'like', '%'.$filters['q'].'%')
+                    ->orWhere('short_description', 'like', '%'.$filters['q'].'%');
             });
         }
 
         if (isset($filters['city_id'])) {
             $query->where('city_id', $filters['city_id']);
+        }
+
+        foreach (['hotel_type_id'] as $filter) {
+            if (isset($filters[$filter])) $query->where($filter, $filters[$filter]);
         }
 
         if (array_key_exists('is_hunt', $filters)) {
@@ -43,7 +51,7 @@ class HotelController extends ApiBaseController
 
         $hotels = $query->paginate($filters['per_page'] ?? 20);
 
-        return $this->paginatedResponse(HotelResource::collection($hotels), 'Hotels retrieved successfully.');
+        return $this->paginatedResponse(HotelListResource::collection($hotels), 'Hotels retrieved successfully.');
     }
 
     public function show(Hotel $hotel): JsonResponse
@@ -51,7 +59,11 @@ class HotelController extends ApiBaseController
         abort_unless($hotel->is_active && $hotel->is_published, 404);
 
         $hotel->load([
-            'city',
+            'city.featuredImageMedia',
+            'city.province.featuredImageMedia',
+            'hotelType' => fn ($query) => $query->where('is_active', true),
+            'featuredImageMedia',
+            'introVideoMedia',
             'street',
             'amenities.category',
             'rooms.amenities.category',

@@ -1,20 +1,16 @@
-# api.v1.hotels.show
-**روش:** `GET / HEAD`
-**URI:** `/api/v1/hotels/{hotel:slug}`
-**نام route:** `api.v1.hotels.show`
-**احراز هویت:** عمومی، بدون احراز هویت.
-## رفتار
-دادهٔ عمومی فقط برای هتل فعال و منتشرشده؛ جزئیات براساس slug است.
+# جزئیات عمومی هتل
+
+- روش: GET / HEAD
+- مسیر: /api/v1/hotels/{hotel:slug}
+- دسترسی: عمومی
+
 ## ورودی
-**پارامتر مسیر:** `hotel:slug`؛ کنترلر scope منبع فرزند را بررسی می‌کند؛ دستهٔ گالری در schema سراسری است.
-Body ندارد؛ پارامترهای مسیر در URI مشخص‌اند.
-## پاسخ و خطا
-JSON موفق با `data` و `message`; خطای اعتبارسنجی 422، خطای احراز هویت 401/403 و resource ناموجود 404. برای فیلدهای دقیق Resource و قواعد اعتبارسنجی، به `../API.md` و Form Request/Resource معرفی‌شده در سورس مراجعه کنید. Exceptionهای API همیشه JSON هستند؛ `422` دارای `message` و `errors` و سایر خطاها دارای `message` عمومی هستند. قالب، نمونه‌ها و statusها در [API-CONVENTIONS.md](../API-CONVENTIONS.md) آمده‌اند.
+پارامتر مسیر hotel برابر slug.
 
-قالب مرکزی خطا: validation با status 422 و کلیدهای message و rrors؛ سایر Exceptionها با کلید message. خطاهای دسترسی 401/403، منبع/مسیر ناموجود 404، Method نامعتبر 405 و rate limit 429 status واقعی خود را حفظ می‌کنند. مثال‌های دقیق در [API-CONVENTIONS.md](../API-CONVENTIONS.md).
+## رفتار
+فقط هتل فعال و منتشرشده. description کامل، اطلاعات ساختمان و اقامت، تصویر شاخص، ویدیوی معرفی، گالری دسته‌بندی‌شده، اتاق‌ها و روابط نمایشی دارد. نوع غیرفعال نمایش داده نمی‌شود.
 
-## پیاده‌سازی و آزمون
-**Handler:** `App\Http\Controllers\Api\V1\HotelController@show`
-**فایل Controller/Route:** `app/Http/Controllers/Api/V1/HotelController.php`
-**وضعیت آزمون:** اجرای Phase 03: HotelApiTest/HotelPolicyApiTest/HotelReviewApiTest: visibility, policies and approved rating behavior. جزئیات suite در `../../PHASE-03-TESTING-ENVIRONMENT.md`.
-مستند مشترک API: [docs/API.md](../API.md).
+## پاسخ
+HTTP 200 با HotelResource؛ هتل ناموجود/غیرقابل‌نمایش 404.
+
+قالب خطا مطابق قرارداد مرکزی API است؛ اعتبارسنجی با HTTP 422 و errors برمی‌گردد. نمونه‌های JSON و فهرست کامل فیلدها در docs/API.md و API-CONVENTIONS.md قرار دارند.
