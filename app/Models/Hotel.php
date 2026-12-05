@@ -71,6 +71,11 @@ class Hotel extends Model implements HasMedia
         return $this->belongsToMany(Amenity::class, 'amenity_hotel');
     }
 
+    public function attractions(): BelongsToMany
+    {
+        return $this->belongsToMany(Attraction::class)->withPivot(['distance_meters', 'drive_minutes', 'walk_minutes', 'sort_order'])->withTimestamps();
+    }
+
     public function rooms(): HasMany
     {
         return $this->hasMany(Room::class);
@@ -79,6 +84,14 @@ class Hotel extends Model implements HasMedia
     public function galleryMedia(): MorphMany
     {
         return $this->morphMany(GalleryMedia::class, 'model')->whereIn('collection_name', ['hotel-images', 'hotel-videos']);
+    }
+
+    public function sharedGalleryMedia(): BelongsToMany
+    {
+        return $this->belongsToMany(GalleryMedia::class, 'hotel_gallery_media', 'hotel_id', 'media_id')
+            ->using(HotelGalleryMedia::class)
+            ->withPivot(['gallery_category_id', 'is_active', 'sort_order'])
+            ->withTimestamps();
     }
 
     public function featuredImageMedia(): MorphOne

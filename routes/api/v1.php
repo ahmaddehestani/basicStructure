@@ -25,6 +25,9 @@ use App\Http\Controllers\Api\V1\Admin\RoomMealPlanController;
 use App\Http\Controllers\Api\V1\Admin\ProvinceController as AdminProvinceController;
 use App\Http\Controllers\Api\V1\Admin\HotelTypeController as AdminHotelTypeController;
 use App\Http\Controllers\Api\V1\Admin\PresentationMediaController;
+use App\Http\Controllers\Api\V1\Admin\AttractionController;
+use App\Http\Controllers\Api\V1\Admin\AttractionTypeController;
+use App\Http\Controllers\Api\V1\Admin\HotelAttractionController;
 
 Route::get('/health', static function (): JsonResponse {
     return response()->json([
@@ -69,10 +72,19 @@ Route::prefix('admin')
         Route::apiResource('cities', AdminCityController::class);
         Route::apiResource('provinces', AdminProvinceController::class);
         Route::apiResource('hotel-types', AdminHotelTypeController::class);
+        Route::apiResource('attraction-types', AttractionTypeController::class);
+        Route::apiResource('attractions', AttractionController::class);
         Route::apiResource('streets', AdminStreetController::class);
         Route::apiResource('amenity-categories', AdminAmenityCategoryController::class);
         Route::apiResource('amenities', AdminAmenityController::class);
         Route::apiResource('hotels', AdminHotelController::class)->only(['index', 'show', 'store', 'update']);
+        Route::delete('/gallery/media/{media}', [HotelGalleryController::class, 'destroyUnusedMedia'])->name('gallery.media.destroy');
+
+        Route::get('/hotels/{hotel}/attractions', [HotelAttractionController::class, 'index'])->name('hotels.attractions.index');
+        Route::post('/hotels/{hotel}/attractions/{attraction}', [HotelAttractionController::class, 'store'])->name('hotels.attractions.store');
+        Route::put('/hotels/{hotel}/attractions/{attraction}', [HotelAttractionController::class, 'update'])->name('hotels.attractions.update');
+        Route::patch('/hotels/{hotel}/attractions/{attraction}', [HotelAttractionController::class, 'update'])->name('hotels.attractions.patch');
+        Route::delete('/hotels/{hotel}/attractions/{attraction}', [HotelAttractionController::class, 'destroy'])->name('hotels.attractions.destroy');
 
         Route::post('/provinces/{province}/featured-image', [PresentationMediaController::class, 'provinceImage'])->name('provinces.featured-image.store');
         Route::delete('/provinces/{province}/featured-image', [PresentationMediaController::class, 'deleteProvinceImage'])->name('provinces.featured-image.destroy');
@@ -117,6 +129,9 @@ Route::prefix('admin')
         Route::delete('/hotels/{hotel}/gallery/categories/{category}', [HotelGalleryController::class, 'destroyCategory'])->name('hotels.gallery.categories.destroy');
         Route::get('/hotels/{hotel}/gallery/media', [HotelGalleryController::class, 'index'])->name('hotels.gallery.media.index');
         Route::post('/hotels/{hotel}/gallery/media', [HotelGalleryController::class, 'store'])->name('hotels.gallery.media.store');
+        Route::post('/hotels/{hotel}/gallery/media/{media}', [HotelGalleryController::class, 'attach'])->name('hotels.gallery.media.attach');
+        Route::patch('/hotels/{hotel}/gallery/media/{media}', [HotelGalleryController::class, 'updateMedia'])->name('hotels.gallery.media.update');
+        Route::patch('/hotels/{hotel}/gallery/media/{media}/category', [HotelGalleryController::class, 'updateMediaCategory'])->name('hotels.gallery.media.category.update');
         Route::put('/hotels/{hotel}/gallery/media/order', [HotelGalleryController::class, 'reorder'])->name('hotels.gallery.media.reorder');
         Route::delete('/hotels/{hotel}/gallery/media/{media}', [HotelGalleryController::class, 'destroy'])->name('hotels.gallery.media.destroy');
 

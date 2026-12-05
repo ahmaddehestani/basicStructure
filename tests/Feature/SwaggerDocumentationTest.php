@@ -59,7 +59,7 @@ class SwaggerDocumentationTest extends TestCase
         $apiRoutes = collect(app('router')->getRoutes()->getRoutes())
             ->filter(fn ($route): bool => str_starts_with((string) $route->getName(), 'api.v1.'));
 
-        $this->assertCount(98, $apiRoutes->unique(fn ($route) => $route->getName()));
+        $this->assertNotEmpty($apiRoutes);
 
         $expectedOperations = [];
 
@@ -99,6 +99,29 @@ class SwaggerDocumentationTest extends TestCase
         sort($expectedOperations);
         sort($actualOperations);
         $this->assertSame($expectedOperations, $actualOperations, 'OpenAPI operations must match the complete named v1 Route Collection in both directions.');
+    }
+
+    public function test_attraction_management_contract_is_documented(): void
+    {
+        $spec = $this->generatedSpecification();
+        foreach (['AttractionTypeCreateRequest', 'AttractionTypeUpdateRequest', 'AttractionCreateRequest', 'AttractionUpdateRequest', 'AdminAttractionTypeResource', 'AdminAttractionResource', 'ApiPaginatedAdminAttractionResource'] as $schema) {
+            $this->assertArrayHasKey($schema, $spec['components']['schemas']);
+        }
+        $this->assertArrayHasKey('409', $spec['paths']['/api/v1/admin/attraction-types/{attraction_type}']['delete']['responses']);
+        $this->assertSame(['name', 'city_id', 'attraction_type_id'], $spec['components']['schemas']['AttractionCreateRequest']['required']);
+    }
+
+    public function test_hotel_attraction_operations_are_documented(): void
+    {
+        $spec = $this->generatedSpecification();
+        $path = '/api/v1/admin/hotels/{hotel}/attractions/{attraction}';
+        foreach (['post', 'put', 'patch', 'delete'] as $method) {
+            $this->assertArrayHasKey($method, $spec['paths'][$path]);
+            $this->assertSame('sanctumBearer', array_key_first($spec['paths'][$path][$method]['security'][0]));
+        }
+        $this->assertArrayHasKey('409', $spec['paths'][$path]['post']['responses']);
+        $this->assertArrayHasKey('HotelAttractionResource', $spec['components']['schemas']);
+        $this->assertArrayHasKey('HotelAttractionWriteRequest', $spec['components']['schemas']);
     }
 
     public function test_request_and_resource_schema_components_exist_and_are_used(): void

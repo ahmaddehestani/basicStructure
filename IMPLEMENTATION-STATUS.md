@@ -1,5 +1,47 @@
 # وضعیت پیاده‌سازی فعلی
 
+## Phase 07-F1 — بازبینی حذف (PARTIAL / UNVERIFIED)
+
+کنترل حذف مدل برای رسانهٔ مالک مستقل، route حذف صریح، بررسی وابستگی pivot و cleanup قفل‌دار batch اضافه شده‌اند؛ تست‌ها و رفتار MySQL/Storage اجرا نشده‌اند. حفاظت SQL مستقیم، مستندات همهٔ مسیرهای تغییرکرده و سناریوهای تست باقی مانده‌اند؛ برای وضعیت دقیق به `PHASE-07F1-SHARED-MEDIA-OWNERSHIP.md` مراجعه شود.
+
+## Phase 07-F1 — یکپارچه‌سازی API (ناقص)
+
+خواندن جزئیات عمومی و گالری مدیریتی، بارگذاری جدید و تغییر و حذف ارتباط به جدول واسط متصل شده‌اند و دو مسیر اتصال/ویرایش ارتباط اضافه شده‌اند. **PARTIAL / UNVERIFIED:** حذف صریح رسانهٔ بلااستفاده، حفاظت سراسری حذف مستقیم، مستندات Swagger و تست‌های یکپارچهٔ جدید هنوز کامل نیستند؛ اجرای migration و استفادهٔ عملیاتی توصیه نمی‌شود. گزارش در `PHASE-07F1-SHARED-MEDIA-OWNERSHIP.md` است.
+
+## Phase 07-F1 — تکمیل مالک مستقل (ناقص)
+
+**PARTIAL / UNVERIFIED:** مدل `SharedMediaOwner`، migration انتقال مالکیت و اتصال داخلی با قفل اضافه شده‌اند. APIهای گالری همچنان از مالک هتل می‌خوانند؛ بنابراین migration مالک مستقل تا تکمیل یکپارچه‌سازی API نباید اجرا شود. حذف مستقیم رسانه و حفاظت حذف هتل تکمیل نشده‌اند. جزئیات و چک‌لیست در `PHASE-07F1-SHARED-MEDIA-OWNERSHIP.md` است.
+
+## Phase 07-F1 — مالکیت رسانه
+
+**PARTIAL / UNVERIFIED:** سرویس داخلی برای ویرایش و جداسازی ارتباط واسط با transaction و قفل رکورد رسانه اضافه شده و دو تست نوشته شده‌اند. سرویس هنوز به routeها وصل نیست. مالک مستقل، انتقال مالکیت رسانه‌های قدیمی، اتصال امن و حذف صریح رسانهٔ بلااستفاده هنوز پیاده‌سازی نشده‌اند؛ مسیر حذف قبلی همچنان Media Library و فایل را حذف می‌کند. این مرحله آمادهٔ استفاده نیست؛ جزئیات در `PHASE-07F1-SHARED-MEDIA-OWNERSHIP.md` است.
+
+## Phase 07-E — ارتباط هتل و جاذبه
+
+مسیرهای مدیریتی فهرست، اتصال، ویرایش و جداسازی و خروجی عمومی با روابط Eloquent، Form Request و Resource به سورس اضافه شده‌اند. مستندات مستقل و Attributes Swagger و تست‌های Feature و Unit نوشته شده‌اند. **وضعیت runtime و migration: UNVERIFIED**؛ هیچ تست، PHP یا migration اجرا نشده است. گزارش جزئی در `PHASE-07E-HOTEL-ATTRACTION-RELATIONSHIPS.md` است.
+
+## Phase 07-D — مدیریت جاذبه
+
+CRUD مدیریتی نوع جاذبه و جاذبه، فیلترها، Resourceها و Form Requestها در سورس اضافه شده‌اند؛ تست Feature نوشته شده اما اجرا نشده و Migrationهای Phase 07-B نیز اجرا نشده‌اند. Attributes OpenAPI برای ۱۶ عملیات این بخش اضافه شده‌اند؛ تولید JSON و انطباق runtime همچنان **UNVERIFIED** است. Routeهای مستقل Markdown در `docs/routes/` ایجاد شده‌اند.
+
+## Phase 07 — تکمیل گالری هتل، جاذبه‌ها و هستهٔ هتل (بازبینی جاری)
+
+| قابلیت | وضعیت | سورس/Route | اقدام/محدودیت |
+|---|---|---|---|
+| بارگذاری قبلی گالری هتل | COMPLETE | `HotelGalleryController`, `AdminGalleryUploadRequest`, `ValidMediaUpload`; `POST /api/v1/admin/hotels/{hotel}/gallery/media` | قرارداد ورودی تکی `file` حفظ شده است. |
+| بارگذاری دسته‌ای تصویر | PARTIAL — پیاده‌سازی سورس انجام شد، runtime تأییدنشده | همان route با `files[]`؛ تست در `HotelGalleryUploadSecurityTest` | قبل از ذخیره همهٔ فایل‌های batch اعتبارسنجی می‌شوند؛ اجرای تست مجاز/انجام نشده است. ویدیو فقط در ورودی سازگار قبلی `file` پذیرفته می‌شود. |
+| تغییر دستهٔ رسانه | PARTIAL — پیاده‌سازی سورس انجام شد، runtime تأییدنشده | `PATCH /api/v1/admin/hotels/{hotel}/gallery/media/{media}/category` | دستهٔ موجود یا `null`؛ رسانه باید متعلق به همان هتل باشد. route doc و OpenAPI attribute افزوده شده‌اند؛ تست نوشته و اجرا نشده است. |
+| فعال/غیرفعال‌کردن رسانه و دسته‌بندی گالری | NOT_IMPLEMENTED | `media` و `gallery_categories` فعلاً ستون `is_active` ندارند | نیازمند migration؛ در این مرحله ساخته نشده است. |
+| گروه‌بندی عمومی گالری بر اساس دسته و خروجی بدون‌دسته | PARTIAL | `HotelController@show`, `HotelResource`, `GalleryMediaResource` | خروجی فعلی flat است و فعال‌بودن رسانه/دسته را نمی‌تواند فیلتر کند؛ پس از تثبیت schema با Resource گروهی تکمیل شود. |
+| اتصال Media Library موجود به چند هتل و جداسازی بدون حذف asset | NOT_IMPLEMENTED | جدول `media` رابطهٔ morph تک‌مالکیِ non-null دارد؛ حذف فعلی MediaLibrary فایل و رکورد را حذف می‌کند | باید association table روی همان Media Library طراحی شود و داده‌های فعلی backfill شوند؛ هیچ سیستم فایل/مدیای موازی ایجاد نشده است. |
+| جاذبه‌ها و اتصال به هتل | NOT_IMPLEMENTED | Model، migration، route، request، resource و تست موجود نیست | منتظر تثبیت طرح migration و تصمیم واحد فاصله است. تصویر شاخص می‌تواند از Media Library موجود استفاده کند. |
+| نوع‌های استاندارد و سفارشی قوانین هتل | PARTIAL | `HotelPolicy`/`hotel_policies` فعلی فقط `title`, `body`, `sort_order` دارند | CRUD و ترتیب فعلی کار می‌کند، اما نوع ساختاریافته برای سیاست‌های استاندارد در schema وجود ندارد؛ طرح migration پیش از پیاده‌سازی لازم است. |
+| امکانات فعال و گروه‌بندی در جزئیات عمومی هتل | PARTIAL | `Amenity`, `AmenityCategory`, `HotelResource`; CRUD و pivots موجود | ستون فعال‌بودن در جدول امکانات و دسته‌ها وجود ندارد؛ API عمومی فعلی flat است. نیازمند migration و Resource گروهی است. |
+| انتشار هتل و eager loading جزئیات | PARTIAL | `HotelController@show` فقط هتل فعال/منتشرشده را نشان می‌دهد و رابطه‌های فعلی را eager-load می‌کند | رفتار اصلی حفظ شده؛ eager load هدفمندِ فعال/دارای رسانه تا اضافه‌شدن statusهای schema قابل انجام نیست. |
+| Cache هدفمند جزئیات هتل | OUT_OF_SCOPE فعلی | در سورس استفاده‌ای از cache برای جزئیات هتل پیدا نشد؛ تست از driver آرایه‌ای استفاده می‌کند | طبق تصمیم قبلی به Phase 16 موکول است؛ Cache tags یا flush سراسری اضافه نشد. |
+
+تست‌های جدید: بارگذاری چندتصویری معتبر، رد اتمیک batch نامعتبر، و تغییر دستهٔ رسانه نوشته شده‌اند اما اجرا نشده‌اند. هیچ PHP، Composer، Artisan، تست یا Migration اجرا نشده است. گزارش جزئی و طرح پیشنهادی schema در `PHASE-07-HOTEL-GALLERY-ATTRACTIONS.md` است.
+
 ## Phase 06.1 — Swagger & OpenAPI
 
 | قابلیت | وضعیت | پیاده‌سازی/فایل | بررسی و اقدام باقی‌مانده |

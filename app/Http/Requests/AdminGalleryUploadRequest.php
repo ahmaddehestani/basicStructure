@@ -15,7 +15,9 @@ class AdminGalleryUploadRequest extends ApiFormRequest
     {
         return [
             'gallery_category_id' => ['required', 'integer', 'exists:gallery_categories,id'],
-            'file' => ['required', 'file', new ValidMediaUpload],
+            'file' => ['required_without:files', 'prohibited_with:files', 'file', new ValidMediaUpload('image')],
+            'files' => ['required_without:file', 'prohibited_with:file', 'array', 'min:1'],
+            'files.*' => ['file', new ValidMediaUpload('image')],
         ];
     }
 
@@ -23,6 +25,7 @@ class AdminGalleryUploadRequest extends ApiFormRequest
     {
         return [
             'file.valid_media_upload' => 'فایل باید رسانهٔ معتبر و مجاز با پسوند سازگار باشد و از سقف حجم همان نوع بیشتر نباشد.',
+            'files.*.valid_media_upload' => 'هر تصویر باید محتوای معتبر، فرمت مجاز و پسوند سازگار داشته باشد و از سقف حجم تصویر بیشتر نباشد.',
         ];
     }
 }

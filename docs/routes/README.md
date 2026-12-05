@@ -1,10 +1,10 @@
 # فهرست مستند مستقل Routeهای API
 
-برای مرور تعاملی از Swagger UI در `/api/documentation` یا OpenAPI JSON در `/docs` استفاده کنید؛ جزئیات هر endpoint همچنان در Markdown مستقل همین فهرست مرجع است. OpenAPI فعلی از ۹۸ نام route این کاتالوگ به ۱۴۵ عملیات HTTP گسترش می‌یابد (شامل `HEAD` و `PATCH`هایی که با `GET` و `PUT` هم‌نشین‌اند). پوشش نهایی Route Collection باید با `SwaggerDocumentationTest` تأیید شود.
+برای مرور تعاملی از Swagger UI در `/api/documentation` یا OpenAPI JSON در `/docs` استفاده کنید؛ جزئیات هر endpoint همچنان در Markdown مستقل همین فهرست مرجع است. پیش از Phase 07، کاتالوگ ۹۸ نام route و ۱۴۵ عملیات HTTP داشت؛ یک route مدیریتی `PATCH` در Phase 07 افزوده شده است، بنابراین انتظار ایستا ۹۹ نام route و ۱۴۶ عملیات است. پوشش واقعی Route Collection با `SwaggerDocumentationTest` باید در محیط پروژه تأیید شود.
 
 هر route ثبت‌شده یک صفحهٔ Markdown مستقل دارد. مسیرها از `php artisan route:list --path=api` استخراج شده‌اند. صفحهٔ هر endpoint روش، URI، احراز هویت، ورودی، handler و قالب خروجی را ثبت می‌کند. شرح envelope مشترک و نمونهٔ دقیق Resourceها در [`../API-CONVENTIONS.md`](../API-CONVENTIONS.md) است؛ فهرست کلی نیز در `../API.md` آمده است.
 
-در بازبینی Phase 03، ۶۹ route API مستند بودند. با احتساب endpointهای مدیریت کاربر، بخش‌های وابسته به هتل و Phase 06 اکنون ۹۸ route `/api/v1` در فهرست هستند. ۲۲ صفحهٔ مستقل تازه برای Phase 06 اضافه شده؛ routeهای شهر و هتل که قراردادشان گسترش یافته در صفحه‌های موجود اصلاح شده‌اند. قرارداد خطا برای `/api/*` JSON است. Routeهای داخلی Laravel، Sanctum، Ignition و scaffold که جزو قرارداد `/api/v1` نیستند در این فهرست منظور نشده‌اند. Migrationهای Phase 06 هنوز اجرا نشده‌اند.
+در بازبینی Phase 03، ۶۹ route API مستند بودند. با احتساب endpointهای مدیریت کاربر، بخش‌های وابسته به هتل، Phase 06 و route دستهٔ رسانه Phase 07، این کاتالوگ ۹۹ route `/api/v1` دارد. قرارداد خطا برای `/api/*` JSON است. Routeهای داخلی Laravel، Sanctum، Ignition و scaffold که جزو قرارداد `/api/v1` نیستند در این فهرست منظور نشده‌اند. Migrationهای Phase 06 هنوز اجرا نشده‌اند.
 
 | Route name | روش | URI | مستند مستقل |
 |---|---|---|---|
@@ -47,6 +47,7 @@
 | `api.v1.admin.hotels.gallery.categories.destroy` | `DELETE` | `/api/v1/admin/hotels/{hotel}/gallery/categories/{category}` | [api-v1-admin-hotels-gallery-categories-destroy.md](api-v1-admin-hotels-gallery-categories-destroy.md) |
 | `api.v1.admin.hotels.gallery.media.index` | `GET / HEAD` | `/api/v1/admin/hotels/{hotel}/gallery/media` | [api-v1-admin-hotels-gallery-media-index.md](api-v1-admin-hotels-gallery-media-index.md) |
 | `api.v1.admin.hotels.gallery.media.store` | `POST` | `/api/v1/admin/hotels/{hotel}/gallery/media` | [api-v1-admin-hotels-gallery-media-store.md](api-v1-admin-hotels-gallery-media-store.md) |
+| `api.v1.admin.hotels.gallery.media.category.update` | `PATCH` | `/api/v1/admin/hotels/{hotel}/gallery/media/{media}/category` | [api-v1-admin-hotels-gallery-media-category-update.md](api-v1-admin-hotels-gallery-media-category-update.md) |
 | `api.v1.admin.hotels.gallery.media.reorder` | `PUT` | `/api/v1/admin/hotels/{hotel}/gallery/media/order` | [api-v1-admin-hotels-gallery-media-reorder.md](api-v1-admin-hotels-gallery-media-reorder.md) |
 | `api.v1.admin.hotels.gallery.media.destroy` | `DELETE` | `/api/v1/admin/hotels/{hotel}/gallery/media/{media}` | [api-v1-admin-hotels-gallery-media-destroy.md](api-v1-admin-hotels-gallery-media-destroy.md) |
 | `api.v1.admin.hotels.policies.index` | `GET / HEAD` | `/api/v1/admin/hotels/{hotel}/policies` | [api-v1-admin-hotels-policies-index.md](api-v1-admin-hotels-policies-index.md) |
@@ -106,3 +107,24 @@
 | `api.v1.admin.hotels.featured-image.destroy` | `DELETE` | `/api/v1/admin/hotels/{hotel}/featured-image` | [api-v1-admin-hotels-featured-image-destroy.md](api-v1-admin-hotels-featured-image-destroy.md) |
 | `api.v1.admin.hotels.intro-video.store` | `POST` | `/api/v1/admin/hotels/{hotel}/intro-video` | [api-v1-admin-hotels-intro-video-store.md](api-v1-admin-hotels-intro-video-store.md) |
 | `api.v1.admin.hotels.intro-video.destroy` | `DELETE` | `/api/v1/admin/hotels/{hotel}/intro-video` | [api-v1-admin-hotels-intro-video-destroy.md](api-v1-admin-hotels-intro-video-destroy.md) |
+
+## مسیرهای مدیریتی جاذبه — Phase 07-D
+
+- [attraction-types / index](api-v1-admin-attraction-types-index.md)
+- [attraction-types / store](api-v1-admin-attraction-types-store.md)
+- [attraction-types / show](api-v1-admin-attraction-types-show.md)
+- [attraction-types / update](api-v1-admin-attraction-types-update.md)
+- [attraction-types / destroy](api-v1-admin-attraction-types-destroy.md)
+- [attractions / index](api-v1-admin-attractions-index.md)
+- [attractions / store](api-v1-admin-attractions-store.md)
+- [attractions / show](api-v1-admin-attractions-show.md)
+- [attractions / update](api-v1-admin-attractions-update.md)
+- [attractions / destroy](api-v1-admin-attractions-destroy.md)
+
+## ارتباط هتل و جاذبه — Phase 07-E
+
+- [hotels attractions / index](api-v1-admin-hotels-attractions-index.md)
+- [hotels attractions / store](api-v1-admin-hotels-attractions-store.md)
+- [hotels attractions / update](api-v1-admin-hotels-attractions-update.md)
+- [hotels attractions / patch](api-v1-admin-hotels-attractions-patch.md)
+- [hotels attractions / destroy](api-v1-admin-hotels-attractions-destroy.md)

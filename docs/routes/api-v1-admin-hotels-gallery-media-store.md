@@ -8,7 +8,7 @@
 ## ورودی
 **پارامتر مسیر:** `hotel` باید موجود باشد؛ هتل ناموجود `404` می‌دهد. دستهٔ گالری در schema سراسری است.
 
-فرم `multipart/form-data`: `file` (اجباری) و `gallery_category_id` (اجباری، باید در `gallery_categories` موجود باشد).
+فرم `multipart/form-data`: `gallery_category_id` (اجباری، باید در `gallery_categories` موجود باشد) و یکی از `file` یا `files[]`. فیلد `file` برای سازگاری قبلی، یک تصویر یا ویدیو می‌پذیرد. فیلد `files[]` یک یا چند تصویر می‌پذیرد؛ هم‌زمانی این دو فیلد مجاز نیست.
 
 | محتوا | پسوند | MIME تشخیص‌داده‌شده/ساختار لازم | سقف |
 |---|---|---|---:|
@@ -28,8 +28,16 @@ curl -X POST 'https://api.example.test/api/v1/admin/hotels/12/gallery/media' \
   -H 'Authorization: Bearer <token>' -H 'Accept: application/json' \
   -F 'gallery_category_id=3' -F 'file=@hotel.webp;type=image/webp'
 ```
+
+نمونهٔ چندتصویری:
+
+```sh
+curl -X POST 'https://api.example.test/api/v1/admin/hotels/12/gallery/media' \
+  -H 'Authorization: Bearer <token>' -H 'Accept: application/json' \
+  -F 'gallery_category_id=3' -F 'files[]=@hotel-1.webp' -F 'files[]=@hotel-2.jpg'
+```
 ## پاسخ و خطا
-`201 Created`: قالب موفق فعلی `data` و `message` را دارد؛ Resource شامل `id`, `name`, `mime_type`, `url`, `category` است. `401` بدون Bearer معتبر، `403` بدون نقش `admin`, `404` هتل ناموجود، `422` ورودی یا فایل نامعتبر. خطای validation در JSON با `message` و آرایهٔ `errors.file` برمی‌گردد؛ `413` ممکن است از PHP/reverse proxy پیش از Laravel صادر شود.
+`201 Created`: یک فایل در فیلد `file` پاسخ قبلی را حفظ می‌کند (`data` یک Resource شامل `id`, `name`, `mime_type`, `url`, `category` است). برای `files[]` مقدار `data` آرایه‌ای از همان Resourceهاست. `401` بدون Bearer معتبر، `403` بدون نقش `admin`, `404` هتل ناموجود، `422` ورودی یا فایل نامعتبر. پیش از ذخیره، تمام فایل‌های دسته‌ای اعتبارسنجی می‌شوند؛ خطای یک فایل مانع ذخیرهٔ همهٔ فایل‌های همان درخواست است. `413` ممکن است از PHP/reverse proxy پیش از Laravel صادر شود.
 
 نمونهٔ خطای validation:
 

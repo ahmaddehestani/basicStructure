@@ -1,5 +1,17 @@
 # راهنمای Swagger و OpenAPI
 
+Attribute مسیر حذف صریح رسانهٔ مستقل در `app/OpenApi/SharedMediaDeletionDocumentation.php` قرار دارد؛ مستندات تمام مسیرهای تغییرکردهٔ گالری هنوز تکمیل نشده‌اند و تولید JSON اجرا نشده است.
+
+تغییر قرارداد رسانهٔ مشترک هنوز تکمیل نشده و مسیر جدیدی برای آن در Swagger معرفی نشده است. مستندات فعلی گالری رفتار فعلی را توضیح می‌دهند.
+
+## ارتباط هتل و جاذبه
+
+Attributes این بخش در `app/OpenApi/HotelAttractionDocumentation.php` هستند؛ schema جزئیات عمومی هتل نیز شامل `attractions` شده است. تولید JSON و اجرای تست در این مرحله انجام نشده است.
+
+## مدیریت جاذبه‌ها
+
+Attributes نوع جاذبه و جاذبه در `app/OpenApi/AttractionDocumentation.php` قرار دارند و شامل ۱۶ عملیات، schema ورودی/خروجی، فیلترها و Bearer مبتنی بر Sanctum هستند. حذف نوع دارای جاذبه، پاسخ ۴۰۹ دارد. Resourceها و Requestهای واقعی مرجع قرارداد هستند. تولید JSON و اجرای آزمون پوشش پس از این تغییر هنوز انجام نشده است.
+
 ## وضعیت
 
 L5-Swagger نسخهٔ `12.0.1` و swagger-php نسخهٔ `7.11.0` در `composer.lock` ثبت شده‌اند. OpenAPI با PHP Attributes نسخهٔ Spec در swagger-php و OpenAPI `3.1.0` توصیف می‌شود. مستندات مستقل Markdown هر endpoint در `docs/routes/` همچنان مرجع جزئیات قرارداد و نمونه‌هاست.

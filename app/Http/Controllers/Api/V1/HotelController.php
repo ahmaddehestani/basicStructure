@@ -7,6 +7,7 @@ use App\Http\Resources\HotelListResource;
 use App\Http\Resources\HotelResource;
 use App\Models\Hotel;
 use Illuminate\Http\JsonResponse;
+use App\Services\SharedGalleryMediaService;
 
 class HotelController extends ApiBaseController
 {
@@ -54,7 +55,7 @@ class HotelController extends ApiBaseController
         return $this->paginatedResponse(HotelListResource::collection($hotels), 'Hotels retrieved successfully.');
     }
 
-    public function show(Hotel $hotel): JsonResponse
+    public function show(Hotel $hotel, SharedGalleryMediaService $galleryService): JsonResponse
     {
         abort_unless($hotel->is_active && $hotel->is_published, 404);
 
@@ -68,9 +69,12 @@ class HotelController extends ApiBaseController
             'amenities.category',
             'rooms.amenities.category',
             'rooms.mealPlans',
-            'galleryMedia.galleryCategory',
+            'sharedGalleryMedia' => fn ($query) => $query->wherePivot('is_active', true)->orderBy('hotel_gallery_media.sort_order')->orderBy('media.id'),
             'policies' => fn ($query) => $query->orderBy('sort_order'),
+            'attractions' => fn ($query) => $query->where('attractions.is_active', true)->whereHas('type', fn ($query) => $query->where('is_active', true))->with(['type', 'city'])->orderBy('attraction_hotel.sort_order')->orderBy('attractions.id'),
         ])->loadAvg('approvedReviews', 'rating');
+
+        $galleryService->loadCategories($hotel->sharedGalleryMedia);
 
         return $this->successResponse(HotelResource::make($hotel), 'Hotel retrieved successfully.');
     }

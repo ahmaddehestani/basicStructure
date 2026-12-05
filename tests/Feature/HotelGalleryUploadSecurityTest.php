@@ -80,6 +80,77 @@ class HotelGalleryUploadSecurityTest extends TestCase
         $this->assertNotEmpty(Storage::disk('public')->allFiles());
     }
 
+    public function test_multiple_valid_images_can_be_uploaded_to_the_same_category(): void
+    {
+        $category = GalleryCategory::query()->create(['name' => 'Multiple', 'slug' => 'multiple']);
+        $files = [$this->imageUpload('png', 'one.png'), $this->imageUpload('webp', 'two.webp')];
+
+        $response = $this->admin()->withHeader('Accept', 'application/json')->post($this->uploadUrl(), [
+            'gallery_category_id' => $category->getKey(),
+            'files' => $files,
+        ]);
+
+        $response->assertCreated()->assertJsonCount(2, 'data');
+        $this->assertDatabaseCount('media', 2);
+        $this->assertCount(2, Storage::disk('public')->allFiles());
+    }
+
+    public function test_an_invalid_file_in_a_multi_image_upload_prevents_every_file_from_being_stored(): void
+    {
+        $category = GalleryCategory::query()->create(['name' => 'Multiple', 'slug' => 'multiple']);
+        $files = [$this->imageUpload('png', 'one.png'), $this->executableUpload('invalid.png')];
+
+        $this->admin()->withHeader('Accept', 'application/json')->post($this->uploadUrl(), [
+            'gallery_category_id' => $category->getKey(),
+            'files' => $files,
+        ])->assertUnprocessable()->assertJsonValidationErrors('files.1');
+
+        $this->assertDatabaseCount('media', 0);
+        $this->assertSame([], Storage::disk('public')->allFiles());
+    }
+
+    public function test_single_and_multiple_file_fields_cannot_be_used_together(): void
+    {
+        $category = GalleryCategory::query()->create(['name' => 'Multiple', 'slug' => 'multiple']);
+
+        $this->admin()->withHeader('Accept', 'application/json')->post($this->uploadUrl(), [
+            'gallery_category_id' => $category->getKey(),
+            'file' => $this->imageUpload('png', 'single.png'),
+            'files' => [$this->imageUpload('jpg', 'multiple.jpg')],
+        ])->assertUnprocessable();
+
+        $this->assertDatabaseCount('media', 0);
+        $this->assertSame([], Storage::disk('public')->allFiles());
+    }
+
+    public function test_gallery_media_can_be_moved_to_another_existing_category(): void
+    {
+        $this->admin()->withHeader('Accept', 'application/json')->post($this->uploadUrl(), $this->uploadData($this->imageUpload('png', 'one.png')))->assertCreated();
+        $media = GalleryMedia::query()->firstOrFail();
+        $category = GalleryCategory::query()->create(['name' => 'Second', 'slug' => 'second']);
+
+        $this->withHeader('Accept', 'application/json')
+            ->patch($this->uploadUrl().'/'.$media->getKey().'/category', ['gallery_category_id' => $category->getKey()])
+            ->assertOk()
+            ->assertJsonPath('data.category.id', $category->getKey());
+
+        $this->assertDatabaseHas('media', ['id' => $media->getKey(), 'gallery_category_id' => $category->getKey()]);
+    }
+
+    public function test_gallery_media_from_another_hotel_cannot_be_recategorized_through_this_hotel(): void
+    {
+        $this->admin()->withHeader('Accept', 'application/json')->post($this->uploadUrl(), $this->uploadData($this->imageUpload('png', 'one.png')))->assertCreated();
+        $media = GalleryMedia::query()->firstOrFail();
+        $otherHotel = $this->hotel()->replicate();
+        $otherHotel->forceFill(['name' => 'Other Test Hotel', 'slug' => 'other-test-hotel'])->save();
+
+        $this->withHeader('Accept', 'application/json')
+            ->patch('/api/v1/admin/hotels/'.$otherHotel->getKey().'/gallery/media/'.$media->getKey().'/category', ['gallery_category_id' => null])
+            ->assertNotFound();
+
+        $this->assertDatabaseHas('media', ['id' => $media->getKey(), 'gallery_category_id' => $media->gallery_category_id]);
+    }
+
     public function test_a_valid_jpeg_larger_than_four_megabytes_is_rejected(): void
     {
         $file = $this->paddedJpegUpload(4 * 1024 * 1024 + 1, 'large.jpg');

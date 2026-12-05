@@ -3,18 +3,22 @@
 namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Http\Controllers\Api\V1\ApiBaseController;
+use App\Http\Requests\AdminGalleryMediaCategoryRequest;
 use App\Http\Requests\AdminGalleryReorderRequest;
 use App\Http\Requests\AdminGalleryUploadRequest;
 use App\Http\Requests\GalleryCategoryRequest;
+use App\Http\Requests\AdminSharedGalleryMediaRequest;
 use App\Http\Resources\AdminGalleryCategoryResource;
 use App\Http\Resources\GalleryMediaResource;
 use App\Models\GalleryCategory;
 use App\Models\GalleryMedia;
 use App\Models\Hotel;
-use App\Rules\ValidMediaUpload;
+use App\Models\SharedMediaOwner;
+use App\Services\HotelGalleryService;
+use App\Services\SharedGalleryMediaService;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 class HotelGalleryController extends ApiBaseController
 {
@@ -46,45 +50,80 @@ class HotelGalleryController extends ApiBaseController
         return $this->successResponse([], 'Gallery category deleted successfully. Media become uncategorized.');
     }
 
-    public function index(Hotel $hotel): JsonResponse
+    public function index(Hotel $hotel, SharedGalleryMediaService $service): JsonResponse
     {
-        $media = $hotel->galleryMedia()->with('galleryCategory')->orderBy('order_column')->orderBy('id')->paginate(30);
+        $media = $hotel->sharedGalleryMedia()->orderBy('hotel_gallery_media.sort_order')->orderBy('media.id')->paginate(30);
+        $service->loadCategories($media->getCollection());
         return $this->paginatedResponse(GalleryMediaResource::collection($media), 'Hotel gallery media retrieved successfully.');
     }
 
-    public function store(AdminGalleryUploadRequest $request, Hotel $hotel): JsonResponse
+    public function store(AdminGalleryUploadRequest $request, Hotel $hotel, HotelGalleryService $hotelGalleryService): JsonResponse
     {
         $data = $request->validated();
         $category = GalleryCategory::query()->findOrFail($data['gallery_category_id']);
-        $file = $request->file('file');
-        $mediaDetails = ValidMediaUpload::inspect($file);
-        abort_if($mediaDetails === null, 422, 'The uploaded media is invalid.');
-        $collection = $mediaDetails['type'] === 'video' ? 'hotel-videos' : 'hotel-images';
-        $safeFileName = Str::uuid()->toString().'.'.$mediaDetails['extension'];
-        $media = $hotel->addMediaFromRequest('file')
-            ->usingFileName($safeFileName)
-            ->toMediaCollection($collection, 'public');
-        $media->forceFill(['gallery_category_id' => $category->getKey()])->save();
-        return $this->successResponse(GalleryMediaResource::make($media->load('galleryCategory')), 'Hotel media uploaded successfully.', 201);
+        $files = $request->file('files', []);
+        $singleFile = $request->file('file');
+        $uploadedFiles = $singleFile instanceof UploadedFile ? [$singleFile] : $files;
+        $storedMedia = $hotelGalleryService->upload($hotel, $uploadedFiles, $category);
+
+        if ($singleFile instanceof UploadedFile) {
+            return $this->successResponse(GalleryMediaResource::make($storedMedia[0]), 'Hotel media uploaded successfully.', 201);
+        }
+
+        return $this->successResponse(GalleryMediaResource::collection(collect($storedMedia)), 'Hotel gallery images uploaded successfully.', 201);
     }
 
-    public function reorder(AdminGalleryReorderRequest $request, Hotel $hotel): JsonResponse
+    public function updateMediaCategory(AdminGalleryMediaCategoryRequest $request, Hotel $hotel, GalleryMedia $media, SharedGalleryMediaService $service): JsonResponse
+    {
+        $service->update($hotel, $media, $request->validated());
+        $items = $hotel->sharedGalleryMedia()->where('media.id', $media->getKey())->get();
+        $service->loadCategories($items);
+
+        return $this->successResponse(GalleryMediaResource::make($items->first()), 'Hotel media category updated successfully.');
+    }
+
+    public function attach(AdminSharedGalleryMediaRequest $request, Hotel $hotel, GalleryMedia $media, SharedGalleryMediaService $service): JsonResponse
+    {
+        $service->attach($hotel, $media, $request->validated());
+        $items = $hotel->sharedGalleryMedia()->where('media.id', $media->getKey())->get();
+        $service->loadCategories($items);
+        return $this->successResponse(GalleryMediaResource::make($items->first()), 'Hotel media attached successfully.', 201);
+    }
+
+    public function updateMedia(AdminSharedGalleryMediaRequest $request, Hotel $hotel, GalleryMedia $media, SharedGalleryMediaService $service): JsonResponse
+    {
+        $service->update($hotel, $media, $request->validated());
+        $items = $hotel->sharedGalleryMedia()->where('media.id', $media->getKey())->get();
+        $service->loadCategories($items);
+        return $this->successResponse(GalleryMediaResource::make($items->first()), 'Hotel media updated successfully.');
+    }
+
+    public function reorder(AdminGalleryReorderRequest $request, Hotel $hotel, SharedGalleryMediaService $service): JsonResponse
     {
         $items = $request->validated()['media'];
         $ids = array_column($items, 'id');
-        abort_unless($hotel->galleryMedia()->whereIn('id', $ids)->count() === count($ids), 422, 'All media items must belong to this hotel.');
+        abort_unless($hotel->sharedGalleryMedia()->whereIn('media.id', $ids)->count() === count($ids), 422, 'All media items must belong to this hotel.');
         DB::transaction(function () use ($items, $hotel): void {
             foreach ($items as $item) {
-                $hotel->galleryMedia()->whereKey($item['id'])->update(['order_column' => $item['sort_order']]);
+                $media = GalleryMedia::query()->findOrFail($item['id']);
+                $service->update($hotel, $media, ['sort_order' => $item['sort_order']]);
             }
         });
-        return $this->successResponse(GalleryMediaResource::collection($hotel->galleryMedia()->with('galleryCategory')->orderBy('order_column')->get()), 'Hotel gallery order updated successfully.');
+        $items = $hotel->sharedGalleryMedia()->orderBy('hotel_gallery_media.sort_order')->orderBy('media.id')->get();
+        $service->loadCategories($items);
+        return $this->successResponse(GalleryMediaResource::collection($items), 'Hotel gallery order updated successfully.');
     }
 
-    public function destroy(Hotel $hotel, GalleryMedia $media): JsonResponse
+    public function destroy(Hotel $hotel, GalleryMedia $media, SharedGalleryMediaService $service): JsonResponse
     {
-        $media = $hotel->galleryMedia()->whereKey($media->getKey())->firstOrFail();
+        $service->detach($hotel, $media);
+        return $this->successResponse([], 'Hotel media detached successfully.');
+    }
+
+    public function destroyUnusedMedia(GalleryMedia $media): JsonResponse
+    {
+        abort_unless($media->model_type === (new SharedMediaOwner)->getMorphClass() && $media->collection_name === 'hotel-images', 404);
         $media->delete();
-        return $this->successResponse([], 'Hotel media deleted successfully.');
+        return $this->successResponse([], 'Unused media deleted successfully.');
     }
 }

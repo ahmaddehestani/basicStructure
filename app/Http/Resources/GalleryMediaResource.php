@@ -14,7 +14,9 @@ class GalleryMediaResource extends JsonResource
             'name' => $this->name,
             'mime_type' => $this->mime_type,
             'url' => $this->getUrl(),
-            'category' => GalleryCategoryResource::make($this->whenLoaded('galleryCategory')),
+            'category' => $this->whenPivotLoaded('hotel_gallery_media', fn () => GalleryCategoryResource::make($this->pivot->getRelation('category'))),
+            'is_active' => $this->whenPivotLoaded('hotel_gallery_media', fn () => $this->pivot->is_active),
+            'sort_order' => $this->whenPivotLoaded('hotel_gallery_media', fn () => $this->pivot->sort_order),
         ];
     }
 }
